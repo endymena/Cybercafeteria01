@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaféManager - Sistema de Inventario</title>
+    <!-- Fonts: Inter for clean UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons for premium iconography -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+        <div class="card glass" style="width: 100%; max-width: 400px; padding: 2.5rem; text-align: center;">
+            <div style="font-size: 3.5rem; color: var(--primary); margin-bottom: 0.5rem;"><i class="ph-fill ph-coffee"></i></div>
+            <h1 style="font-family: 'Playfair Display', serif; margin-bottom: 0.5rem;">Café Master</h1>
+            <p class="text-muted" style="margin-bottom: 2rem;">Ingresa tus credenciales para continuar</p>
+            
+            <form id="form-login" class="form" style="text-align: left;">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="login-username" required placeholder="Ej: Administrador">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary w-full" style="margin-top: 1rem;">Iniciar Sesión</button>
+                <div id="login-error" style="color: var(--danger); font-size: 0.85rem; margin-top: 1rem; text-align: center; display: none;">Credenciales incorrectas</div>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="ph-fill ph-coffee"></i>
+                <span>CaféManager</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-target="dashboard">
+                    <i class="ph ph-squares-four"></i>
+                    <span>Dashboard</span>
+                </button>
+                <div class="nav-divider"></div>
+                <div class="nav-label">INVENTARIO</div>
+                <button class="nav-btn" data-target="products">
+                    <i class="ph ph-package"></i>
+                    <span>Productos</span>
+                </button>
+                <button class="nav-btn" data-target="entries">
+                    <i class="ph ph-truck"></i>
+                    <span>Ingreso Mercancía</span>
+                </button>
+                <div class="nav-divider"></div>
+                <div class="nav-label">PUNTO DE VENTA</div>
+                <button class="nav-btn" data-target="pos">
+                    <i class="ph ph-shopping-cart"></i>
+                    <span>Vender (POS)</span>
+                </button>
+                <div class="nav-divider"></div>
+                <div class="nav-label">REPORTES</div>
+                <button class="nav-btn" data-target="reports">
+                    <i class="ph ph-calendar-check"></i>
+                    <span>Corte Diario</span>
+                </button>
+                <div class="nav-divider"></div>
+                <div class="nav-label">SISTEMA</div>
+                <button class="nav-btn" data-target="users">
+                    <i class="ph ph-users"></i>
+                    <span>Usuarios</span>
+                </button>
+            </nav>
+            
+            <div class="user-profile">
+                <div class="avatar"><i class="ph ph-user"></i></div>
+                <div class="user-info">
+                    <span class="name" id="current-user-name">Admin</span>
+                    <span class="role">Administrador</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Topbar (Header) -->
+            <header class="topbar">
+                <div class="page-title">
+                    <h1 id="view-title">Dashboard</h1>
+                    <p id="view-subtitle" class="text-muted">Resumen general del negocio</p>
+                </div>
+                <!-- Dynamic actions can be injected here -->
+                <div class="header-actions" id="header-actions"></div>
+            </header>
+
+            <!-- Views Container -->
+            <div class="views-container">
+                
+                <!-- Dashboard View -->
+                <section id="dashboard" class="view active">
+                    <div class="dash-layout">
+                        <div class="dash-hero">
+                            <div class="dash-hero-header">
+                                <h2>Ventas Diarias</h2>
+                                <button class="dash-dropdown">Gonata <i class="ph-bold ph-caret-down"></i></button>
+                            </div>
+                            <div class="dash-hero-value" id="metric-todays-sales">$0.00</div>
+                            <div class="dash-hero-footer">
+                                <span>Ventas de diarios</span>
+                                <span>Toot todas</span>
+                            </div>
+                        </div>
+                        
+                        <div class="dash-stats-row">
+                            <div class="dash-stat-card light-beige">
+                                <div class="dash-stat-header">
+                                    <h3>Pedidos en Espera</h3>
+                                    <div class="dash-stat-icon">1</div>
+                                </div>
+                                <div class="dash-stat-value" id="metric-total-products">14</div>
+                            </div>
+                            <div class="dash-stat-card olive">
+                               <div class="dash-stat-header">
+                                    <h3>Estado de Máquina</h3>
+                                    <div class="dash-stat-icon"><i class="ph-bold ph-check"></i></div>
+                                </div>
+                                <div class="dash-stat-value">OK</div>
+                            </div>
+                        </div>
+                        
+                        <div class="dash-chart-card">
+                            <div class="dash-chart-header">
+                                <h3 class="serif-title">Popular de caffée</h3>
+                                <i class="ph-bold ph-caret-right" style="color: var(--text-secondary)"></i>
+                            </div>
+                            <div class="dash-chart-bars">
+                                <div class="bar-col"><div class="bar c1" style="height: 90%;"></div><span>Cafée</span></div>
+                                <div class="bar-col"><div class="bar c2" style="height: 50%;"></div><span>Tiine</span></div>
+                                <div class="bar-col"><div class="bar c3" style="height: 65%;"></div><span>Taita</span></div>
+                                <div class="bar-col"><div class="bar c4" style="height: 75%;"></div><span>Pasta</span></div>
+                                <div class="bar-col"><div class="bar c5" style="height: 40%;"></div><span>Tena</span></div>
+                            </div>
+                        </div>
+
+                        <div class="dash-image-card">
+                            <img src="img/flat_white_coffee.png" alt="Flat White">
+                            <h3 class="serif-title">Flat White</h3>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Products View -->
+                <section id="products" class="view">
+                    <div class="card glass">
+                        <div class="table-responsive">
+                            <table class="table" id="products-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Categoría</th>
+                                        <th>Precio</th>
+                                        <th>Stock</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="products-empty" class="empty-state hidden">
+                            <i class="ph ph-package"></i>
+                            <p>No hay productos registrados</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Entries View (Ingreso de mercancía) -->
+                <section id="entries" class="view">
+                    <div class="split-layout">
+                        <div class="card glass">
+                            <h2>Registrar Ingreso</h2>
+                            <form id="entry-form" class="form">
+                                <div class="form-group">
+                                    <label>Producto</label>
+                                    <select id="entry-product-id" required>
+                                        <!-- Options populated dynamically -->
+                                    </select>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Cantidad (ud.)</label>
+                                        <input type="number" id="entry-qty" min="1" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Costo Total ($)</label>
+                                        <input type="number" id="entry-cost" step="0.01" min="0" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-full">Ingresar Mercancía</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- POS View (Vender) -->
+                <section id="pos" class="view">
+                    <div class="split-layout">
+                        <div class="card glass pos-grid" id="pos-products-grid">
+                            <!-- Product cards for POS -->
+                        </div>
+                        <div class="card glass right-sidebar">
+                            <h2>Ticket Actual</h2>
+                            <div class="ticket-items" id="ticket-items">
+                                <!-- Cart Items -->
+                                <div class="empty-state text-sm">Carrito vacío</div>
+                            </div>
+                            <div class="ticket-summary">
+                                <div class="summary-row">
+                                    <span>Total:</span>
+                                    <strong id="ticket-total">$0.00</strong>
+                                </div>
+                                <div class="form-row" style="gap: 0.5rem;">
+                                    <button id="btn-preview-sale" class="btn btn-secondary w-full" disabled><i class="ph ph-receipt"></i> Previsualizar</button>
+                                    <button id="btn-checkout" class="btn btn-success w-full" disabled><i class="ph ph-check-circle"></i> Cobrar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports / Corte Diario View -->
+                <section id="reports" class="view">
+                    <div class="card glass" style="margin-bottom: 1.5rem;">
+                        <div class="form-row" style="align-items: end; grid-template-columns: 1fr 1fr 1fr auto;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Fecha Inicio</label>
+                                <input type="date" id="report-date-start">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Fecha Fin (Op)</label>
+                                <input type="date" id="report-date-end">
+                            </div>
+                            <div>
+                                <h2 style="color: var(--success);" id="report-total-sales">$0.00</h2>
+                                <span class="text-sm text-muted">Ventas del Período</span>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; padding-bottom: 4px; display: flex; gap: 0.5rem;">
+                                <button id="btn-preview-report" class="btn btn-primary"><i class="ph-bold ph-eye"></i> Vista Previa</button>
+                                <button id="btn-print-report" class="btn btn-secondary"><i class="ph-bold ph-printer"></i> Imprimir</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card glass">
+                        <h3>Cuadre de Inventario (Verificación)</h3>
+                        <p class="text-sm text-muted" style="margin-bottom: 1rem;">
+                            Ingresa el <strong>Inventario Inicial</strong> para verificar si las ventas cuadran con la base de datos actual.
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table" id="reports-table">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Vendido (ud.)</th>
+                                        <th style="width: 150px;">Inventario Inicial (Tú)</th>
+                                        <th>Stock Actual (Base de datos)</th>
+                                        <th>Estado de Cuadre</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows for reports -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Users View -->
+                <section id="users" class="view">
+                    <div class="card glass">
+                        <div class="table-responsive">
+                            <table class="table" id="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Rol</th>
+                                        <th>Fecha Creación</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create Product Modal -->
+    <div id="modal-product" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Nuevo Producto</h2>
+                <button class="btn-icon close-modal"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="form-product" class="modal-body form">
+                <div class="form-group">
+                    <label>Nombre del Producto</label>
+                    <input type="text" id="prod-name" required placeholder="Ej: Cappuccino">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="prod-category" required>
+                            <option value="Bebidas Calientes">Bebidas Calientes</option>
+                            <option value="Bebidas Frías">Bebidas Frías</option>
+                            <option value="Postres">Postres</option>
+                            <option value="Snacks">Snacks</option>
+                            <option value="Insumos">Insumos (No Venta)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Precio de Venta ($)</label>
+                        <input type="number" id="prod-price" step="0.01" min="0" required placeholder="0.00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Stock Inicial (opcional)</label>
+                    <input type="number" id="prod-stock" min="0" value="0">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Preview Sale Modal (Ticket) -->
+    <div id="modal-preview-sale" class="modal-overlay">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Previsualización de Venta</h2>
+                <button class="btn-icon close-modal"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="receipt-container" id="receipt-preview-content">
+                    <!-- Receipt generated by JS -->
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary close-modal">Editar Venta</button>
+                <button type="button" id="btn-print-receipt" class="btn btn-secondary" style="background: var(--info); color: white;"><i class="ph ph-printer"></i> Imprimir</button>
+                <button type="button" id="btn-confirm-checkout" class="btn btn-success">Confirmar y Cobrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create User Modal -->
+    <div id="modal-user" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Nuevo Usuario</h2>
+                <button class="btn-icon close-modal"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="form-user" class="modal-body form">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="user-name" required placeholder="Ej: Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="user-password" required placeholder="Asigna una contraseña">
+                </div>
+                <div class="form-group">
+                    <label>Rol</label>
+                    <select id="user-role" required>
+                        <option value="cajero">Cajero</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Usuario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Preview Report Modal -->
+    <div id="modal-preview-report" class="modal-overlay">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Vista Previa del Reporte</h2>
+                <button class="btn-icon close-modal"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="receipt-container" id="report-preview-content">
+                    <!-- Report generated by JS -->
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary close-modal">Cerrar</button>
+                <button type="button" id="btn-print-report-modal" class="btn btn-success"><i class="ph ph-printer"></i> Imprimir Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/store.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
